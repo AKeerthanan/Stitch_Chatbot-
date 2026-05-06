@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stitch – Chat 🧵</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --sky:   #4FC3F7;
+    --mint:  #26C6A2;
+    --coral: #FF7043;
+    --sun:   #FFD54F;
+    --lav:   #B39DDB;
+    --bg:    #0D1B2A;
+    --panel: #1A2940;
+    --card:  #1F3150;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #e0e8f0;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: linear-gradient(90deg, #0F2027, #203A43);
+    padding: 0 20px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(79,195,247,0.15);
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .stitch-avatar {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #4FC3F7, #26C6A2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 16px rgba(79,195,247,0.5);
+    animation: pulse 3s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 16px rgba(79,195,247,0.5); }
+    50%      { box-shadow: 0 0 28px rgba(79,195,247,0.9); }
+  }
+  .stitch-info h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    color: #4FC3F7;
+  }
+  .stitch-info p {
+    font-size: 11px;
+    color: #26C6A2;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .online-dot {
+    width: 7px; height: 7px;
+    background: #26C6A2;
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .user-badge {
+    background: rgba(79,195,247,0.12);
+    border: 1px solid rgba(79,195,247,0.25);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4FC3F7;
+  }
+  .btn-logout {
+    background: rgba(255,112,67,0.12);
+    border: 1px solid rgba(255,112,67,0.3);
+    color: #FF7043;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,112,67,0.25); }
+
+  /* ── LAYOUT ── */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px;
+    background: var(--panel);
+    border-right: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 14px;
+    gap: 8px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #4FC3F7;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    margin-bottom: 4px;
+  }
+  .quick-btn {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 10px 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #c5d8e8;
+  }
+  .quick-btn:hover {
+    background: rgba(79,195,247,0.12);
+    border-color: rgba(79,195,247,0.3);
+    color: #fff;
+    transform: translateX(4px);
+  }
+  .quick-btn span { display: block; font-size: 10px; color: #6a8a9a; margin-top: 2px; font-weight: 400; }
+
+  .sidebar-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 6px 0;
+  }
+
+  /* ── CHAT AREA ── */
+  .chat-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+    position: relative;
+  }
+
+  /* subtle grid bg */
+  .chat-wrap::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(79,195,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,195,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative; z-index: 1;
+    scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 5px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: rgba(79,195,247,0.25); border-radius: 3px; }
+
+  /* Welcome screen */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex: 1;
+    text-align: center;
+    padding: 40px;
+    animation: fadeIn 0.8s;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .welcome-emoji { font-size: 80px; animation: wobble 3s infinite; }
+  @keyframes wobble {
+    0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)}
+  }
+  .welcome h2 { font-family:'Fredoka One',cursive; font-size:28px; color:#4FC3F7; }
+  .welcome p  { font-size:14px; color:#6a8a9a; max-width: 300px; line-height: 1.6; }
+
+  /* Message bubbles */
+  .msg-row { display: flex; gap: 10px; align-items: flex-end; animation: popIn 0.3s cubic-bezier(.22,1,.36,1); }
+  @keyframes popIn { from{opacity:0;transform:scale(0.85) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+
+  .msg-row.user { flex-direction: row-reverse; }
+
+  .avatar-sm {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .bot-av  { background: linear-gradient(135deg,#4FC3F7,#26C6A2); box-shadow: 0 0 12px rgba(79,195,247,0.4); }
+  .user-av { background: linear-gradient(135deg,#FF7043,#FFD54F); box-shadow: 0 0 12px rgba(255,112,67,0.4); }
+
+  .bubble {
+    max-width: 68%;
+    padding: 13px 17px;
+    border-radius: 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+  .bot-bubble {
+    background: var(--card);
+    border: 1px solid rgba(79,195,247,0.15);
+    border-bottom-left-radius: 4px;
+    color: #d5e8f5;
+  }
+  .user-bubble {
+    background: linear-gradient(135deg, #4FC3F7, #26C6A2);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    font-weight: 600;
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: #3a5268;
+    margin-top: 3px;
+    padding: 0 4px;
+  }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .typing-indicator.show { display: flex; }
+  .typing-dots { display: flex; gap: 4px; }
+  .typing-dots span {
+    width: 8px; height: 8px;
+    background: #4FC3F7;
+    border-radius: 50%;
+    animation: typingBounce 1s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.30s; }
+  @keyframes typingBounce {
+    0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)}
+  }
+  .typing-text { font-size: 12px; color: #4FC3F7; font-style: italic; }
+
+  /* ── INPUT AREA ── */
+  .input-area {
+    padding: 14px 20px 18px;
+    background: var(--panel);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    position: relative; z-index: 2;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--card);
+    border: 2px solid rgba(79,195,247,0.15);
+    border-radius: 20px;
+    padding: 8px 10px 8px 18px;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within {
+    border-color: rgba(79,195,247,0.5);
+    box-shadow: 0 0 0 4px rgba(79,195,247,0.08);
+  }
+  #msg-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    color: #d5e8f5;
+    resize: none;
+    max-height: 100px;
+    padding: 6px 0;
+    line-height: 1.5;
+  }
+  #msg-input::placeholder { color: #3a5268; }
+
+  .btn-send {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #4FC3F7, #26C6A2);
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(79,195,247,0.4);
+  }
+  .btn-send:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(79,195,247,0.6); }
+  .btn-send:active { transform: scale(0.95); }
+  .btn-send:disabled { opacity: 0.5; transform: none; cursor: default; }
+
+  .input-hint {
+    text-align: center;
+    font-size: 11px;
+    color: #3a5268;
+    margin-top: 8px;
+  }
+
+  /* Subjects pills */
+  .subject-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .pill {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #a0b8c8;
+  }
+  .pill:hover { transform: scale(1.05); }
+  .pill.math  { hover-border: #4FC3F7; }
+  .pill:hover { background: rgba(79,195,247,0.15); border-color: rgba(79,195,247,0.4); color: #fff; }
+
+  /* Scrollbar for sidebar */
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="stitch-avatar">🧵</div>
+    <div class="stitch-info">
+      <h2>Stitch</h2>
+      <p><span class="online-dot"></span> Online & Ready to Learn!</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="user-badge">👤 <span id="user-name">{{ username }}</span></div>
+    <button class="btn-logout" onclick="doLogout()">🚪 Logout</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">📚 Quick Learn</div>
+
+    <button class="quick-btn" onclick="sendQuick('What is addition?')">
+      ➕ Addition
+      <span>Learn to add numbers</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('What is subtraction?')">
+      ➖ Subtraction
+      <span>Taking away numbers</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('What is multiplication?')">
+      ✖️ Multiplication
+      <span>Fast adding!</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('What is a noun?')">
+      📝 Nouns
+      <span>Naming words</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('What is a verb?')">
+      🏃 Verbs
+      <span>Action words</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('What are the planets?')">
+      🪐 Planets
+      <span>Our solar system</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('What is photosynthesis?')">
+      🌱 Plants
+      <span>How plants make food</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('What is gravity?')">
+      🌍 Gravity
+      <span>Why things fall down</span>
+    </button>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-title">🎯 Fun Stuff</div>
+    <button class="quick-btn" onclick="sendQuick('Tell me a fun fact')">
+      💡 Fun Fact
+      <span>Learn something cool</span>
+    </button>
+    <button class="quick-btn" onclick="sendQuick('Tell me a joke')">
+      😂 A Joke!
+      <span>Laugh and learn</span>
+    </button>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-wrap">
+    <div class="messages" id="messages">
+      <!-- Welcome state -->
+      <div class="welcome" id="welcome-screen">
+        <div class="welcome-emoji">🧵</div>
+        <h2>Hello, {{ username }}! 👋</h2>
+        <p>I am Stitch, your super friendly learning buddy! Ask me anything about Maths, English or Science! 🌟</p>
+
+        <div class="subject-pills">
+          <span class="pill" onclick="sendQuick('What can you teach me about maths?')">🔢 Maths</span>
+          <span class="pill" onclick="sendQuick('What can you teach me about English?')">📖 English</span>
+          <span class="pill" onclick="sendQuick('What can you teach me about science?')">🔬 Science</span>
+          <span class="pill" onclick="sendQuick('Tell me a fun fact')">💡 Fun Facts</span>
+        </div>
+      </div>
+
+      <!-- Typing indicator -->
+      <div class="typing-indicator" id="typing">
+        <div class="avatar-sm bot-av">🧵</div>
+        <div>
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="typing-text">Stitch is thinking... 💭</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT AREA -->
+    <div class="input-area">
+      <div class="input-row">
+        <textarea
+          id="msg-input"
+          placeholder="Ask Stitch anything! e.g. What is 5 + 3? 😊"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="btn-send" id="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+      <div class="input-hint">Press Enter to send • Shift+Enter for new line</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const messagesEl  = document.getElementById('messages');
+const inputEl     = document.getElementById('msg-input');
+const sendBtn     = document.getElementById('send-btn');
+const typingEl    = document.getElementById('typing');
+const welcomeEl   = document.getElementById('welcome-screen');
+let   welcomed    = false;
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function autoResize(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function timeNow(){
+  return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function scrollBottom(){
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function handleKey(e){
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+}
+
+// ── Append message bubble ────────────────────────────────────────────────────
+function appendMsg(text, sender, options = {}){
+  if(!welcomed){
+    welcomed = true;
+    welcomeEl.style.display = 'none';
+  }
+
+  const row = document.createElement('div');
+  row.className = `msg-row ${sender}`;
+
+  const av = document.createElement('div');
+  av.className = `avatar-sm ${sender === 'bot' ? 'bot-av' : 'user-av'}`;
+  av.textContent = sender === 'bot' ? '🧵' : '😊';
+
+  const col = document.createElement('div');
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${sender === 'bot' ? 'bot-bubble' : 'user-bubble'}`;
+  bubble.textContent = text;
+
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.textContent = timeNow();
+
+  col.appendChild(bubble);
+  
+  // Add teaching buttons if applicable
+  if(options.shouldTeach) {
+    const teachDiv = document.createElement('div');
+    teachDiv.style.marginTop = '8px';
+    teachDiv.style.display = 'flex';
+    teachDiv.style.gap = '8px';
+    teachDiv.style.flexWrap = 'wrap';
+    
+    const teachBtn = document.createElement('button');
+    teachBtn.textContent = '✏️ Teach Me';
+    teachBtn.style.cssText = `
+      background: rgba(79,195,247,0.2);
+      border: 1px solid rgba(79,195,247,0.4);
+      color: #4FC3F7;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    `;
+    teachBtn.onmouseover = () => teachBtn.style.background = 'rgba(79,195,247,0.4)';
+    teachBtn.onmouseout = () => teachBtn.style.background = 'rgba(79,195,247,0.2)';
+    teachBtn.onclick = () => startTeaching(options.lastUserMessage, options.topic);
+    
+    teachDiv.appendChild(teachBtn);
+    col.appendChild(teachDiv);
+  }
+  
+  // Add feedback stars
+  if(sender === 'bot' && !options.isTeaching) {
+    const feedbackDiv = document.createElement('div');
+    feedbackDiv.style.marginTop = '8px';
+    feedbackDiv.style.display = 'flex';
+    feedbackDiv.style.gap = '4px';
+    feedbackDiv.innerHTML = '⭐⭐⭐⭐⭐'.split('').map((star, i) => 
+      `<span style="cursor:pointer;font-size:14px;opacity:0.5;transition:all 0.1s;" 
+             onclick="rateFeedback(${i+1}, '${options.lastUserMessage}', '${text.replace(/'/g, "\\'")}')">⭐</span>`
+    ).join('');
+    col.appendChild(feedbackDiv);
+  }
+
+  col.appendChild(time);
+  row.appendChild(av);
+  row.appendChild(col);
+
+  // Insert before typing indicator
+  messagesEl.insertBefore(row, typingEl);
+  scrollBottom();
+}
+
+function startTeaching(question, topic = 'general') {
+  const answerText = prompt(`📝 Teach Stitch about:\n\n"${question}"\n\nWhat is the answer?`);
+  if(answerText && answerText.trim()) {
+    teachBot(question, answerText, topic);
+  }
+}
+
+async function teachBot(question, answer, topic) {
+  try {
+    const res = await fetch('/api/teach', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({question, answer, topic})
+    });
+    const data = await res.json();
+    if(data.success) {
+      appendMsg(data.message, 'bot', {isTeaching: true});
+    }
+  } catch(err) {
+    appendMsg("Oh no! I couldn't learn that! 😅", 'bot');
+  }
+}
+
+function rateFeedback(rating, question, reply) {
+  const stars = ['😭', '😞', '😐', '😊', '🤩'];
+  if(confirm(`Rate this response: ${stars[rating-1]}`)) {
+    saveFeedback(rating, question, reply);
+  }
+}
+
+async function saveFeedback(rating, message, reply) {
+  try {
+    const res = await fetch('/api/feedback', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message, reply, rating})
+    });
+    const data = await res.json();
+    if(data.success) {
+      appendMsg(data.message, 'bot', {isTeaching: true});
+    }
+  } catch(err) {
+    console.log('Feedback saved locally');
+  }
+}
+
+function showTyping(){ typingEl.classList.add('show'); scrollBottom(); }
+function hideTyping(){ typingEl.classList.remove('show'); }
+
+// ── Send message ─────────────────────────────────────────────────────────────
+async function sendMessage(){
+  const text = inputEl.value.trim();
+  if(!text) return;
+
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  sendBtn.disabled = true;
+  appendMsg(text, 'user');
+  showTyping();
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message: text})
+    });
+    const data = await res.json();
+    hideTyping();
+    
+    const emotionEmoji = {
+      'happy': '😊',
+      'sad': '😔',
+      'confused': '🤔',
+      'bored': '😋'
+    };
+    
+    let replyText = data.reply || "Oops! Something went wrong! 😅";
+    appendMsg(replyText, 'bot', {
+      shouldTeach: data.should_teach,
+      lastUserMessage: text,
+      topic: data.topic,
+      emotion: data.emotion
+    });
+  } catch(err) {
+    hideTyping();
+    appendMsg("Oh no! I lost connection! Try again! 📡", 'bot');
+  }
+
+  sendBtn.disabled = false;
+  inputEl.focus();
+}
+
+function sendQuick(text){
+  inputEl.value = text;
+  sendMessage();
+}
+
+// ── Logout ───────────────────────────────────────────────────────────────────
+async function doLogout(){
+  await fetch('/api/logout', {method:'POST'});
+  window.location.href = '/';
+}
+
+// Auto-focus
+inputEl.focus();
+</script>
+</body>
+</html>

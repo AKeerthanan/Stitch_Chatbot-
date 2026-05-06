@@ -1,0 +1,6 @@
+flask
+flask-cors
+supabase
+python-dotenv
+
+pip install -r requirements.txt
